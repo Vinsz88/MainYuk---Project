@@ -12,4 +12,4 @@ Route::redirect('/', '/lapangan');
 // Contoh: GET /lapangan, POST /lapangan, GET /lapangan/{id}/edit,
 // PUT /lapangan/{id}, DELETE /lapangan/{id} — begitu juga /booking.
 Route::resource('lapangan', LapanganController::class);
-// Route::resource('booking', BookingController::class);
+Route::resource('booking', BookingController::class);
