@@ -15,11 +15,24 @@ class LapanganController extends Controller
 
         if ($request->filled('jenis')) {
             $jenis = strtolower(trim($request->query('jenis')));
+            $jenisNormalized = str_replace([' ', '-', '_'], '', $jenis);
 
-            $query->where(function ($q) use ($jenis) {
+            $query->where(function ($q) use ($jenis, $jenisNormalized) {
                 $q->whereRaw('LOWER(id_jenis) = ?', [$jenis])
-                  ->orWhereHas('jenisOlahraga', function ($sub) use ($jenis) {
-                      $sub->whereRaw('LOWER(nama_jenis) = ?', [$jenis]);
+                  ->orWhereHas('jenisOlahraga', function ($sub) use ($jenisNormalized) {
+                      $sub->whereRaw("REPLACE(LOWER(nama_jenis), ' ', '') = ?", [$jenisNormalized]);
+                  });
+            });
+        }
+
+        if ($request->filled('q')) {
+            $keyword = '%' . strtolower(trim($request->query('q'))) . '%';
+
+            $query->where(function ($q) use ($keyword) {
+                $q->whereRaw('LOWER(nama_lapangan) LIKE ?', [$keyword])
+                  ->orWhereRaw('LOWER(lokasi) LIKE ?', [$keyword])
+                  ->orWhereHas('jenisOlahraga', function ($sub) use ($keyword) {
+                      $sub->whereRaw('LOWER(nama_jenis) LIKE ?', [$keyword]);
                   });
             });
         }
