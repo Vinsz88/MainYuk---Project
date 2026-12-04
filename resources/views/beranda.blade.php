@@ -16,7 +16,7 @@
 
   <section class="hero">
     <div class="hero-text">
-      <h1>FIND.<span class="beda">BOOK</span>.PLAY!</h1>
+      <h1> Temukan Lapanganmu,<span class="beda">Mainkan Gayamu !</span></h1>
       <p>Platform all-in-one untuk sewa lapangan, cari lawan sparring, atau cari kawan main bareng. Olahraga makin mudah dan menyenangkan!</p>
     </div>
     <img class="hero-img" src="{{ asset('images/img-2.jpg') }}" alt="">
