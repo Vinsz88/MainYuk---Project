@@ -31,8 +31,11 @@
       <div class="row"><span class="k">Status</span><span class="v">{{ $booking->status }}</span></div>
     </div>
 
-    <div style="display:flex; gap:12px;">
-      <a href="{{ route('booking.edit', $booking->id_booking) }}" class="btn">Edit Booking</a>
+    <div style="display:flex; flex-wrap:wrap; gap:12px;">
+      @if($booking->status === 'Menunggu')
+        <a href="{{ route('pembayaran.show', $booking->id_booking) }}" class="btn">Bayar via QRIS</a>
+      @endif
+      <a href="{{ route('booking.edit', $booking->id_booking) }}" class="btn btn--outline">Edit Booking</a>
       <a href="{{ route('booking.index') }}" class="btn btn--outline">Kembali</a>
     </div>
   </main>

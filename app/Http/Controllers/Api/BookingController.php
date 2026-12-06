@@ -22,7 +22,7 @@ class BookingController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Booking::with(['user', 'lapangan.jenisOlahraga'])
+        $query = Booking::with(['user', 'lapangan.jenisOlahraga', 'latestPembayaran'])
             ->orderByDesc('tanggal')
             ->orderBy('jam_mulai');
 

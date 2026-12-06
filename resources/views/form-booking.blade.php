@@ -89,7 +89,7 @@
       </div>
 
       <button class="btn btn--block" type="submit" id="submitBtn">
-        Konfirmasi Booking
+        Lanjut ke Pembayaran QRIS
         <svg viewBox="0 0 56 40"><path d="M3 20h48M33 4l18 16-18 16"/></svg>
       </button>
     </form>
@@ -106,7 +106,7 @@
   const ID_LAPANGAN = @json($idLapangan);
   const API_LAPANGAN_DETAIL = "{{ url('/api/lapangan') }}/" + encodeURIComponent(ID_LAPANGAN);
   const API_BOOKING_URL = "{{ url('/api/booking') }}";
-  const SUCCESS_URL = "{{ route('booking-berhasil') }}";
+  const PAYMENT_BASE_URL = "{{ url('/pembayaran') }}";
 
   let hargaPerJam = 0;
 
@@ -224,7 +224,7 @@
         return;
       }
 
-      location.href = `${SUCCESS_URL}?id_booking=${encodeURIComponent(json.data.id_booking)}`;
+      location.href = `${PAYMENT_BASE_URL}/${encodeURIComponent(json.data.id_booking)}`;
     } catch (err) {
       showError("Terjadi kesalahan koneksi saat mengirim booking.");
     }

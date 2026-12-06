@@ -36,16 +36,36 @@
         <div class="row"><span class="k">Tanggal</span><span class="v">{{ \Carbon\Carbon::parse($booking->tanggal)->locale('id')->translatedFormat('d F Y') }}</span></div>
         <div class="row"><span class="k">Jam</span><span class="v">{{ substr($booking->jam_mulai, 0, 5) }} - {{ substr($booking->jam_selesai, 0, 5) }}</span></div>
         <div class="row"><span class="k">Status</span><span class="v">{{ $booking->status }}</span></div>
+        <div class="row"><span class="k">Status Pembayaran</span><span class="v">
+          @if($booking->latestPembayaran?->status === 'success')
+            <strong>Lunas (QRIS)</strong>
+          @elseif($booking->latestPembayaran)
+            {{ ucfirst($booking->latestPembayaran->status) }} (QRIS)
+          @else
+            Belum Dibayar
+          @endif
+        </span></div>
+        @if($booking->latestPembayaran?->transaction_id)
+          <div class="row"><span class="k">ID Transaksi QRIS</span><span class="v">{{ $booking->latestPembayaran->transaction_id }}</span></div>
+        @endif
         <div class="row"><span class="k">Total Pembayaran</span><span class="v">Rp {{ number_format($booking->total_harga, 0, ',', '.') }}</span></div>
       @else
         <div class="row"><span class="k">Info</span><span class="v">Belum ada data booking.</span></div>
       @endif
     </div>
 
-    <a class="btn btn--outline btn--block" href="{{ route('pesanan') }}">
-      Lihat semua pesanan
-      <svg viewBox="0 0 56 34"><path d="M3 17h48M36 3l15 14-15 14"/></svg>
-    </a>
+    <div style="display:flex; flex-direction:column; gap:12px; max-width:420px; margin:0 auto;">
+      @if($booking && $booking->status === 'Menunggu' && $booking->latestPembayaran?->status !== 'success')
+        <a class="btn btn--block" href="{{ route('pembayaran.show', $booking->id_booking) }}">
+          Bayar Sekarang via QRIS
+          <svg viewBox="0 0 56 34"><path d="M3 17h48M36 3l15 14-15 14"/></svg>
+        </a>
+      @endif
+      <a class="btn btn--outline btn--block" href="{{ route('pesanan') }}">
+        Lihat semua pesanan
+        <svg viewBox="0 0 56 34"><path d="M3 17h48M36 3l15 14-15 14"/></svg>
+      </a>
+    </div>
   </main>
 </div>
 

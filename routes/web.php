@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PageController::class, 'beranda'])->name('home');
 Route::get('/pilih-lapangan', [PageController::class, 'pilihLapangan'])->name('pilih-lapangan');
 Route::get('/form-booking', [PageController::class, 'formBooking'])->name('form-booking');
+Route::get('/pembayaran/{id_booking}', [PageController::class, 'pembayaran'])->name('pembayaran.show');
 Route::get('/booking-berhasil', [PageController::class, 'bookingBerhasil'])->name('booking-berhasil');
 Route::get('/pesanan', [PageController::class, 'pesanan'])->name('pesanan');
 

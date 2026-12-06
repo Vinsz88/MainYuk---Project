@@ -39,6 +39,7 @@
 
 <script>
   const API_BOOKING_URL = "{{ url('/api/booking') }}";
+  const PAYMENT_BASE_URL = "{{ url('/pembayaran') }}";
   const chips = document.querySelectorAll(".chip");
   const daftarEl = document.getElementById("daftarPesanan");
   const kosongEl = document.getElementById("kosongPesanan");
@@ -105,6 +106,10 @@
       daftarEl.innerHTML = items.map(b => {
         const tgl = String(b.tanggal).slice(0, 10);
         const jam = `${String(b.jam_mulai).slice(0, 5)} - ${String(b.jam_selesai).slice(0, 5)}`;
+        const pay = b.latest_pembayaran;
+        const payLabel = pay
+          ? (pay.status === "success" ? "Lunas (QRIS)" : `${pay.status.toUpperCase()} (QRIS)`)
+          : "Belum Dibayar";
 
         return `
           <div class="detail" style="margin:0; max-width:none;">
@@ -114,8 +119,10 @@
             <div class="row"><span class="k">Jadwal</span><span class="v">${escapeHtml(tgl)} | ${escapeHtml(jam)}</span></div>
             <div class="row"><span class="k">Total Harga</span><span class="v">${formatRupiah(b.total_harga)}</span></div>
             <div class="row"><span class="k">Status</span><span class="v"><strong>${escapeHtml(b.status)}</strong></span></div>
+            <div class="row"><span class="k">Pembayaran</span><span class="v">${escapeHtml(payLabel)}</span></div>
             <div style="display:flex; flex-wrap:wrap; gap:10px; padding:12px 0;">
-              ${b.status === "Menunggu" ? `<button type="button" class="btn" onclick="ubahStatus('${escapeHtml(b.id_booking)}', 'Dikonfirmasi')">Konfirmasi</button>` : ""}
+              ${b.status === "Menunggu" && pay?.status !== "success" ? `<a class="btn" href="${PAYMENT_BASE_URL}/${encodeURIComponent(b.id_booking)}">Bayar QRIS</a>` : ""}
+              ${b.status === "Menunggu" ? `<button type="button" class="btn btn--outline" onclick="ubahStatus('${escapeHtml(b.id_booking)}', 'Dikonfirmasi')">Konfirmasi</button>` : ""}
               ${b.status === "Dikonfirmasi" ? `<button type="button" class="btn" onclick="ubahStatus('${escapeHtml(b.id_booking)}', 'Selesai')">Tandai Selesai</button>` : ""}
               ${b.status !== "Dibatalkan" && b.status !== "Selesai" ? `<button type="button" class="btn btn--outline" onclick="ubahStatus('${escapeHtml(b.id_booking)}', 'Dibatalkan')">Batalkan</button>` : ""}
             </div>
