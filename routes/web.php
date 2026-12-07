@@ -6,13 +6,18 @@ use App\Http\Controllers\LapanganController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman utama & tampilan Blade yang terhubung dengan database dan REST API.
+// Halaman publik boleh dibuka tanpa login.
 Route::get('/', [PageController::class, 'beranda'])->name('home');
 Route::get('/pilih-lapangan', [PageController::class, 'pilihLapangan'])->name('pilih-lapangan');
-Route::get('/form-booking', [PageController::class, 'formBooking'])->name('form-booking');
-Route::get('/pembayaran/{id_booking}', [PageController::class, 'pembayaran'])->name('pembayaran.show');
-Route::get('/booking-berhasil', [PageController::class, 'bookingBerhasil'])->name('booking-berhasil');
-Route::get('/pesanan', [PageController::class, 'pesanan'])->name('pesanan');
+
+// Halaman booking HARUS login dulu.
+// Kalau belum login, middleware cek.login melempar ke /login
+Route::middleware('cek.login')->group(function () {
+    Route::get('/form-booking', [PageController::class, 'formBooking'])->name('form-booking');
+    Route::get('/pembayaran/{id_booking}', [PageController::class, 'pembayaran'])->name('pembayaran.show');
+    Route::get('/booking-berhasil', [PageController::class, 'bookingBerhasil'])->name('booking-berhasil');
+    Route::get('/pesanan', [PageController::class, 'pesanan'])->name('pesanan');
+});
 
 // Autentikasi pelanggan (tabel user).
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

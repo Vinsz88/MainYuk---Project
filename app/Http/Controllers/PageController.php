@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
-use App\Models\User;
 use App\Services\BuatQrisService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -25,10 +24,9 @@ class PageController extends Controller
     public function formBooking(Request $request): View
     {
         $idLapangan = $request->query('id_lapangan', 'LP001');
-        $users = User::orderBy('nama_user')->get();
         $loggedInUser = $request->session()->get('user');
 
-        return view('form-booking', compact('idLapangan', 'users', 'loggedInUser'));
+        return view('form-booking', compact('idLapangan', 'loggedInUser'));
     }
 
     public function bookingBerhasil(Request $request): View

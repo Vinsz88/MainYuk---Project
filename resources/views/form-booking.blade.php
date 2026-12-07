@@ -35,16 +35,11 @@
 
     <form class="booking-form" id="formBooking">
       <div class="field-group">
-        <label for="id_user">Nama Pemesan</label>
-        <div class="field has-chev">
+        <label for="nama_pemesan">Nama Pemesan</label>
+        <div class="field">
           <svg class="ico" viewBox="0 0 78 80" style="stroke-width:5"><circle cx="39" cy="22" r="17"/><path d="M4 77c0-22 14-33 35-33s35 11 35 33"/></svg>
-          <select id="id_user" name="id_user" required>
-            @foreach($users as $u)
-              <option value="{{ $u->id_user }}" @selected(($loggedInUser['id_user'] ?? '') === $u->id_user)>
-                {{ $u->nama_user }} ({{ $u->id_user }})
-              </option>
-            @endforeach
-          </select>
+          <input type="text" id="nama_pemesan" value="{{ $loggedInUser['nama_user'] ?? '' }}" readonly>
+          <input type="hidden" id="id_user" name="id_user" value="{{ $loggedInUser['id_user'] ?? '' }}">
         </div>
       </div>
 
