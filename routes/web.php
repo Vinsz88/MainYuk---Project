@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\LapanganController;
@@ -30,3 +31,18 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // index, create, store, show, edit, update, destroy.
 Route::resource('lapangan', LapanganController::class);
 Route::resource('booking', BookingController::class);
+
+// Panel Admin terintegrasi dengan database + autentikasi tabel admin.
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AdminController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AdminController::class, 'login'])->name('login.post');
+    Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
+
+    Route::middleware('cek.admin')->group(function () {
+        Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/booking', [AdminController::class, 'booking'])->name('booking');
+        Route::patch('/booking/{booking}/status', [AdminController::class, 'updateBookingStatus'])->name('booking.status');
+        Route::get('/lapangan', [AdminController::class, 'lapangan'])->name('lapangan');
+        Route::get('/pengguna', [AdminController::class, 'pengguna'])->name('pengguna');
+    });
+});
