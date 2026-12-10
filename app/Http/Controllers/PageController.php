@@ -56,8 +56,10 @@ class PageController extends Controller
         return view('pembayaran', compact('booking', 'pembayaran', 'gatewayConfigured', 'isTestMode'));
     }
 
-    public function pesanan(): View
-    {
-        return view('pesanan');
-    }
+    public function pesanan(Request $request): View
+{
+    $loggedInUser = $request->session()->get('user');
+
+    return view('pesanan', compact('loggedInUser'));
+}
 }

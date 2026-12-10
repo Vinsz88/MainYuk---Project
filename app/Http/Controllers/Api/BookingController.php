@@ -23,21 +23,25 @@ class BookingController extends Controller
     public function index(Request $request): JsonResponse
     {
         $query = Booking::with(['user', 'lapangan.jenisOlahraga', 'latestPembayaran'])
-            ->orderByDesc('tanggal')
-            ->orderBy('jam_mulai');
+        ->orderByDesc('tanggal')
+        ->orderBy('jam_mulai');
 
-        if ($request->filled('status')) {
-            $status = trim($request->query('status'));
+    if ($request->filled('status')) {
+        $status = trim($request->query('status'));
 
-            if (!in_array($status, BookingService::STATUS_LIST, true)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Status tidak valid. Pilihan: ' . implode(', ', BookingService::STATUS_LIST),
-                ], 400);
-            }
-
-            $query->where('status', $status);
+        if (!in_array($status, BookingService::STATUS_LIST, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Status tidak valid. Pilihan: ' . implode(', ', BookingService::STATUS_LIST),
+            ], 400);
         }
+
+        $query->where('status', $status);
+    }
+
+    if ($request->filled('id_user')) {
+        $query->where('id_user', trim($request->query('id_user')));
+    }
 
         $limit = max(1, min((int) $request->query('limit', 10), 50));
         $booking = $query->paginate($limit);
