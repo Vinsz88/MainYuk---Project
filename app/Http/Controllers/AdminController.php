@@ -1,0 +1,220 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Admin;
+use App\Models\Booking;
+use App\Models\JenisOlahraga;
+use App\Models\Lapangan;
+use App\Models\User;
+use App\Services\BookingService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
+
+class AdminController extends Controller
+{
+    public function __construct(private readonly BookingService $bookingService)
+    {
+    }
+
+    public function showLogin(Request $request): View|RedirectResponse
+    {
+        if ($request->session()->has('admin')) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return view('admin.login');
+    }
+
+    public function login(Request $request): RedirectResponse
+    {
+        $credentials = $request->validate([
+            'identity' => 'required|string',
+            'password' => 'required|string',
+        ]);
+
+        $admin = Admin::where('email', $credentials['identity'])
+            ->orWhere('username', $credentials['identity'])
+            ->first();
+
+        if (! $admin || ! Hash::check($credentials['password'], $admin->password)) {
+            return back()
+                ->withInput($request->only('identity'))
+                ->withErrors(['identity' => 'Username/email atau kata sandi admin salah.']);
+        }
+
+        $request->session()->put('admin', [
+            'id_admin' => $admin->id_admin,
+            'nama_admin' => $admin->nama_admin,
+            'username' => $admin->username,
+            'email' => $admin->email,
+        ]);
+
+        return redirect()->intended(route('admin.dashboard'));
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        $request->session()->forget('admin');
+
+        return redirect()->route('admin.login')
+            ->with('sukses', 'Berhasil keluar dari Panel Admin.');
+    }
+
+    public function dashboard(): View
+    {
+        $totalBooking = Booking::count();
+        $totalPengguna = User::count();
+        $lapanganTersedia = Lapangan::where('status', 'tersedia')->count();
+        $pendapatan = $this->getPendapatanSummary();
+
+        $olahragaStats = JenisOlahraga::orderBy('nama_jenis')
+            ->get()
+            ->map(function (JenisOlahraga $jenis) {
+                $jumlahBooking = Booking::whereHas('lapangan', fn ($q) => $q->where('id_jenis', $jenis->id_jenis))->count();
+
+                return (object) [
+                    'id_jenis' => $jenis->id_jenis,
+                    'nama_jenis' => $jenis->nama_jenis,
+                    'jumlah_booking' => $jumlahBooking,
+                ];
+            });
+
+        $bookingMenunggu = Booking::with(['user', 'lapangan.jenisOlahraga'])
+            ->where('status', 'Menunggu')
+            ->orderByDesc('tanggal')
+            ->orderBy('jam_mulai')
+            ->limit(5)
+            ->get();
+
+        return view('admin.dashboard', compact(
+            'totalBooking',
+            'totalPengguna',
+            'lapanganTersedia',
+            'pendapatan',
+            'olahragaStats',
+            'bookingMenunggu'
+        ));
+    }
+
+    public function booking(Request $request): View
+    {
+        $query = Booking::with(['user', 'lapangan.jenisOlahraga'])
+            ->orderByDesc('tanggal')
+            ->orderBy('jam_mulai');
+
+        if ($request->filled('jenis')) {
+            $jenis = $request->string('jenis')->toString();
+            $query->whereHas('lapangan', fn ($q) => $q->where('id_jenis', $jenis));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->string('status')->toString());
+        }
+
+        if ($request->filled('tanggal')) {
+            $query->whereDate('tanggal', $request->string('tanggal')->toString());
+        }
+
+        if ($request->filled('q')) {
+            $search = $request->string('q')->toString();
+            $query->where(function ($q) use ($search) {
+                $q->where('id_booking', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn ($u) => $u->where('nama_user', 'like', "%{$search}%"))
+                    ->orWhereHas('lapangan', fn ($l) => $l->where('nama_lapangan', 'like', "%{$search}%"));
+            });
+        }
+
+        $bookings = $query->paginate(8)->withQueryString();
+        $jenisList = JenisOlahraga::orderBy('nama_jenis')->get();
+        $statusList = BookingService::STATUS_LIST;
+
+        $stats = [
+            'total' => Booking::count(),
+            'berhasil' => Booking::whereIn('status', ['Dikonfirmasi', 'Selesai'])->count(),
+            'menunggu' => Booking::where('status', 'Menunggu')->count(),
+            'dibatalkan' => Booking::where('status', 'Dibatalkan')->count(),
+        ];
+
+        return view('admin.booking', compact('bookings', 'jenisList', 'statusList', 'stats'));
+    }
+
+    public function updateBookingStatus(Request $request, Booking $booking): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => 'required|in:' . implode(',', BookingService::STATUS_LIST),
+        ]);
+
+        if ($data['status'] !== 'Dibatalkan' && $this->bookingService->hasScheduleConflict(
+            $booking->id_lapangan,
+            $booking->tanggal->format('Y-m-d'),
+            $booking->jam_mulai,
+            $booking->jam_selesai,
+            $booking->id_booking
+        )) {
+            return back()->with('gagal', "Booking {$booking->id_booking} tidak bisa diaktifkan karena bentrok jadwal.");
+        }
+
+        $booking->update(['status' => $data['status']]);
+
+        return back()->with('sukses', "Status booking {$booking->id_booking} diubah menjadi {$data['status']}.");
+    }
+
+    public function lapangan(Request $request): View
+    {
+        $query = Lapangan::with('jenisOlahraga')->orderBy('id_lapangan');
+
+        if ($request->filled('q')) {
+            $search = $request->string('q')->toString();
+            $query->where(function ($q) use ($search) {
+                $q->where('id_lapangan', 'like', "%{$search}%")
+                    ->orWhere('nama_lapangan', 'like', "%{$search}%")
+                    ->orWhere('lokasi', 'like', "%{$search}%");
+            });
+        }
+
+        $lapangan = $query->paginate(8)->withQueryString();
+
+        $stats = [
+            'total' => Lapangan::count(),
+            'tersedia' => Lapangan::where('status', 'tersedia')->count(),
+            'tidak_tersedia' => Lapangan::where('status', '!=', 'tersedia')->count(),
+        ];
+
+        return view('admin.lapangan', compact('lapangan', 'stats'));
+    }
+
+    public function pengguna(Request $request): View
+    {
+        $query = User::withCount('booking')->orderBy('id_user');
+
+        if ($request->filled('q')) {
+            $search = $request->string('q')->toString();
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_user', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('username', 'like', "%{$search}%");
+            });
+        }
+
+        $users = $query->paginate(8)->withQueryString();
+        $totalPengguna = User::count();
+        $pendapatan = $this->getPendapatanSummary();
+
+        return view('admin.pengguna', compact('users', 'totalPengguna', 'pendapatan'));
+    }
+
+    private function getPendapatanSummary(): array
+    {
+        $paidQuery = Booking::whereIn('status', ['Dikonfirmasi', 'Selesai']);
+
+        return [
+            'hari_ini' => (int) (clone $paidQuery)->whereDate('tanggal', today())->sum('total_harga'),
+            'minggu_ini' => (int) (clone $paidQuery)->whereBetween('tanggal', [now()->startOfWeek(), now()->endOfWeek()])->sum('total_harga'),
+            'bulan_ini' => (int) (clone $paidQuery)->whereMonth('tanggal', now()->month)->whereYear('tanggal', now()->year)->sum('total_harga'),
+            'total' => (int) (clone $paidQuery)->sum('total_harga'),
+        ];
+    }
+}
