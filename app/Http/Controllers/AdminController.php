@@ -206,6 +206,69 @@ class AdminController extends Controller
         return view('admin.pengguna', compact('users', 'totalPengguna', 'pendapatan'));
     }
 
+    public function editLapangan(Lapangan $lapangan): View
+    {
+        $jenisList = JenisOlahraga::orderBy('nama_jenis')->get();
+
+        return view('admin.lapangan-edit', compact('lapangan', 'jenisList'));
+    }
+
+    public function updateLapangan(Request $request, Lapangan $lapangan): RedirectResponse
+    {
+        $data = $request->validate([
+            'nama_lapangan' => 'required|string|max:50',
+            'id_jenis' => 'required|exists:jenis_olahraga,id_jenis',
+            'harga_per_jam' => 'required|integer|min:0',
+            'lokasi' => 'required|string|max:255',
+            'status' => 'required|in:tersedia,tidak_tersedia',
+        ]);
+
+        $lapangan->update($data);
+
+        return redirect()->route('admin.lapangan')
+            ->with('sukses', 'Lapangan berhasil diubah.');
+    }
+
+    public function editBooking(Booking $booking): View
+    {
+        $booking->load(['user', 'lapangan.jenisOlahraga']);
+        $lapanganList = Lapangan::with('jenisOlahraga')->orderBy('nama_lapangan')->get();
+        $statusList = BookingService::STATUS_LIST;
+
+        return view('admin.booking-edit', compact('booking', 'lapanganList', 'statusList'));
+    }
+
+    public function updateBooking(Request $request, Booking $booking): RedirectResponse
+    {
+        $data = $request->validate([
+            'id_lapangan' => 'required|exists:lapangan,id_lapangan',
+            'tanggal' => 'required|date',
+            'jam_mulai' => 'required|date_format:H:i',
+            'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',
+            'status' => 'required|in:' . implode(',', BookingService::STATUS_LIST),
+        ]);
+
+        if ($data['status'] !== 'Dibatalkan' && $this->bookingService->hasScheduleConflict(
+            $data['id_lapangan'],
+            $data['tanggal'],
+            $data['jam_mulai'],
+            $data['jam_selesai'],
+            $booking->id_booking
+        )) {
+            return back()->withInput()
+                ->with('gagal', 'Jadwal bentrok dengan booking lain di lapangan tersebut.');
+        }
+
+        $lapangan = Lapangan::findOrFail($data['id_lapangan']);
+        $durasiJam = (strtotime($data['jam_selesai']) - strtotime($data['jam_mulai'])) / 3600;
+        $data['total_harga'] = (int) round($durasiJam * $lapangan->harga_per_jam);
+
+        $booking->update($data);
+
+        return redirect()->route('admin.booking')
+            ->with('sukses', "Booking {$booking->id_booking} berhasil diubah.");
+    }
+
     private function getPendapatanSummary(): array
     {
         $paidQuery = Booking::whereIn('status', ['Dikonfirmasi', 'Selesai']);

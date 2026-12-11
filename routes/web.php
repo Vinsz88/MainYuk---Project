@@ -31,6 +31,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware('cek.admin')->group(function () {
     Route::resource('lapangan', LapanganController::class);
     Route::resource('booking', BookingController::class);
+    
 });
 
 // Panel Admin terintegrasi dengan database + autentikasi tabel admin.
@@ -45,5 +46,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('/booking/{booking}/status', [AdminController::class, 'updateBookingStatus'])->name('booking.status');
         Route::get('/lapangan', [AdminController::class, 'lapangan'])->name('lapangan');
         Route::get('/pengguna', [AdminController::class, 'pengguna'])->name('pengguna');
+        Route::get('/lapangan/{lapangan}/edit', [AdminController::class, 'editLapangan'])->name('lapangan.edit');
+        Route::put('/lapangan/{lapangan}', [AdminController::class, 'updateLapangan'])->name('lapangan.update');
+        Route::get('/booking/{booking}/edit', [AdminController::class, 'editBooking'])->name('booking.edit');
+        Route::put('/booking/{booking}', [AdminController::class, 'updateBooking'])->name('booking.update');
     });
 });

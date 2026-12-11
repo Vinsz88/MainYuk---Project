@@ -91,7 +91,7 @@
             <td><span class="badge {{ $badgeClass }}">{{ $item->status }}</span></td>
             <td>
               <a class="btn-s" href="{{ route('booking.show', $item) }}">Detail</a>
-              <a class="btn-s" href="{{ route('booking.edit', $item) }}">Edit</a>
+              <a class="btn-s" href="{{ route('admin.booking.edit', $item) }}">Edit</a>
               @if($item->status === 'Menunggu')
                 <form class="inline-form" method="POST" action="{{ route('admin.booking.status', $item) }}">
                   @csrf

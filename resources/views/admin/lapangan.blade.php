@@ -88,7 +88,7 @@
                 </td>
                 <td>
                     <a class="btn-s" href="{{ route('lapangan.show', $item) }}">Detail</a>
-                    <a class="btn-s" href="{{ route('lapangan.edit', $item) }}">Edit</a>
+                    <a class="btn-s" href="{{ route('admin.lapangan.edit', $item) }}">Edit</a>
                     <form class="inline-form" method="POST" action="{{ route('lapangan.destroy', $item) }}"
                         onsubmit="return confirm('Hapus lapangan {{ $item->nama_lapangan }}?')">
                         @csrf
