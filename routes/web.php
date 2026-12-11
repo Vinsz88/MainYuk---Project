@@ -46,6 +46,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('/booking/{booking}/status', [AdminController::class, 'updateBookingStatus'])->name('booking.status');
         Route::get('/lapangan', [AdminController::class, 'lapangan'])->name('lapangan');
         Route::get('/pengguna', [AdminController::class, 'pengguna'])->name('pengguna');
+        Route::get('/lapangan/create', [AdminController::class, 'createLapangan'])->name('lapangan.create');
+        Route::post('/lapangan', [AdminController::class, 'storeLapangan'])->name('lapangan.store');
+        Route::get('/lapangan/{lapangan}', [AdminController::class, 'showLapangan'])->name('lapangan.show');
+        Route::get('/booking/create', [AdminController::class, 'createBooking'])->name('booking.create');
+        Route::post('/booking', [AdminController::class, 'storeBooking'])->name('booking.store');
+        Route::get('/booking/{booking}', [AdminController::class, 'showBooking'])->name('booking.show');
         Route::get('/lapangan/{lapangan}/edit', [AdminController::class, 'editLapangan'])->name('lapangan.edit');
         Route::put('/lapangan/{lapangan}', [AdminController::class, 'updateLapangan'])->name('lapangan.update');
         Route::get('/booking/{booking}/edit', [AdminController::class, 'editBooking'])->name('booking.edit');

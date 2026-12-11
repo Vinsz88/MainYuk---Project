@@ -14,7 +14,7 @@
             </svg>Kelola Lapangan</h1>
         <p>Atur data lapangan yang tersedia di MainYuk!</p>
     </div>
-    <a href="{{ route('lapangan.create') }}" class="btn-main"><svg class="i">
+    <a href="{{ route('admin.lapangan.create') }}" class="btn-main"><svg class="i">
             <use href="#i-plus" />
         </svg>Tambah Lapangan</a>
 </div>
@@ -35,7 +35,7 @@
         </svg>
         <div><b>{{ $stats['tidak_tersedia'] }}</b><span>Tidak Tersedia</span></div>
     </div>
-    <a class="stat" href="{{ route('lapangan.index') }}"><svg class="i">
+    <a class="stat" href="{{ route('admin.lapangan') }}"><svg class="i">
             <use href="#i-arrow" />
         </svg>
         <div><b>CRUD</b><span>Lihat Versi Tabel Standar</span></div>
@@ -87,7 +87,7 @@
                     @endif
                 </td>
                 <td>
-                    <a class="btn-s" href="{{ route('lapangan.show', $item) }}">Detail</a>
+                    <a class="btn-s" href="{{ route('admin.lapangan.show', $item) }}">Detail</a>
                     <a class="btn-s" href="{{ route('admin.lapangan.edit', $item) }}">Edit</a>
                     <form class="inline-form" method="POST" action="{{ route('lapangan.destroy', $item) }}"
                         onsubmit="return confirm('Hapus lapangan {{ $item->nama_lapangan }}?')">

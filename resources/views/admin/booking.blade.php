@@ -12,7 +12,7 @@
       <h1><svg class="i"><use href="#i-cal"/></svg>Kelola Booking</h1>
       <p>Kelola seluruh pesanan lapangan di MainYuk!</p>
     </div>
-    <a href="{{ route('booking.create') }}" class="btn-main"><svg class="i"><use href="#i-plus"/></svg>Tambah Booking</a>
+    <a href="{{ route('admin.booking.create') }}" class="btn-main"><svg class="i"><use href="#i-plus"/></svg>Tambah Booking</a>
   </div>
 
   <div class="stats">
@@ -90,7 +90,7 @@
             <td>Rp{{ number_format($item->total_harga, 0, ',', '.') }}</td>
             <td><span class="badge {{ $badgeClass }}">{{ $item->status }}</span></td>
             <td>
-              <a class="btn-s" href="{{ route('booking.show', $item) }}">Detail</a>
+              <a class="btn-s" href="{{ route('admin.booking.show', $item) }}">Detail</a>
               <a class="btn-s" href="{{ route('admin.booking.edit', $item) }}">Edit</a>
               @if($item->status === 'Menunggu')
                 <form class="inline-form" method="POST" action="{{ route('admin.booking.status', $item) }}">

@@ -269,6 +269,86 @@ class AdminController extends Controller
             ->with('sukses', "Booking {$booking->id_booking} berhasil diubah.");
     }
 
+    public function createLapangan(): View
+    {
+        $jenisList = JenisOlahraga::orderBy('nama_jenis')->get();
+
+        return view('admin.lapangan-create', compact('jenisList'));
+    }
+
+    public function storeLapangan(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'id_lapangan' => 'required|string|max:5|unique:lapangan,id_lapangan',
+            'nama_lapangan' => 'required|string|max:50',
+            'id_jenis' => 'required|exists:jenis_olahraga,id_jenis',
+            'harga_per_jam' => 'required|integer|min:0',
+            'lokasi' => 'required|string|max:255',
+            'status' => 'required|in:tersedia,tidak_tersedia',
+        ]);
+
+        Lapangan::create($data);
+
+        return redirect()->route('admin.lapangan')
+            ->with('sukses', 'Lapangan berhasil ditambahkan.');
+    }
+
+    public function showLapangan(Lapangan $lapangan): View
+    {
+        $lapangan->load(['jenisOlahraga', 'booking.user']);
+
+        return view('admin.lapangan-show', compact('lapangan'));
+    }
+
+    public function createBooking(): View
+    {
+        $userList = User::orderBy('nama_user')->get();
+        $lapanganList = Lapangan::with('jenisOlahraga')->orderBy('nama_lapangan')->get();
+        $statusList = BookingService::STATUS_LIST;
+
+        return view('admin.booking-create', compact('userList', 'lapanganList', 'statusList'));
+    }
+
+    public function storeBooking(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'id_user' => 'required|exists:user,id_user',
+            'id_lapangan' => 'required|exists:lapangan,id_lapangan',
+            'tanggal' => 'required|date',
+            'jam_mulai' => 'required|date_format:H:i',
+            'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',
+            'status' => 'required|in:' . implode(',', BookingService::STATUS_LIST),
+        ]);
+
+        if ($data['status'] !== 'Dibatalkan' && $this->bookingService->hasScheduleConflict(
+            $data['id_lapangan'],
+            $data['tanggal'],
+            $data['jam_mulai'],
+            $data['jam_selesai']
+        )) {
+            return back()->withInput()
+                ->with('gagal', 'Jadwal bentrok dengan booking lain di lapangan tersebut.');
+        }
+
+        $lapangan = Lapangan::findOrFail($data['id_lapangan']);
+        $data['id_booking'] = $this->bookingService->generateIdBooking();
+        $data['total_harga'] = $this->bookingService->calculateTotalHarga(
+            $lapangan, $data['jam_mulai'], $data['jam_selesai']
+        );
+
+        Booking::create($data);
+
+        return redirect()->route('admin.booking')
+            ->with('sukses', "Booking {$data['id_booking']} berhasil ditambahkan.");
+    }
+
+    public function showBooking(Booking $booking): View
+    {
+        $booking->load(['user', 'lapangan.jenisOlahraga', 'latestPembayaran']);
+
+        return view('admin.booking-show', compact('booking'));
+    }
+
     private function getPendapatanSummary(): array
     {
         $paidQuery = Booking::whereIn('status', ['Dikonfirmasi', 'Selesai']);
