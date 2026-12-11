@@ -27,10 +27,11 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Satu baris ini membuat 7 route sekaligus per resource:
-// index, create, store, show, edit, update, destroy.
-Route::resource('lapangan', LapanganController::class);
-Route::resource('booking', BookingController::class);
+// CRUD lapangan & booking HANYA untuk admin.
+Route::middleware('cek.admin')->group(function () {
+    Route::resource('lapangan', LapanganController::class);
+    Route::resource('booking', BookingController::class);
+});
 
 // Panel Admin terintegrasi dengan database + autentikasi tabel admin.
 Route::prefix('admin')->name('admin.')->group(function () {
