@@ -25,11 +25,9 @@ button, input, select { font: inherit; }
 
 body {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
   font-family: var(--font-body);
   color: #000;
-  background: #fff;
+  background: #ffff;
   overflow-x: hidden;
 }
 
@@ -46,7 +44,6 @@ body {
 .site-card--full-chrome {
   margin-bottom: 0;
   overflow: visible;
-  flex: 1 0 auto;
 }
 .site-card--full-chrome .navbar,
 .site-card--full-chrome .hero {
@@ -119,14 +116,15 @@ body {
 .footer img { width: 120px; height: 120px; border-radius: 100px; object-fit: contain; flex: none; }
 .footer p { font-weight: 700; font-size: clamp(20px, 3vw, 30px); line-height: 1.25; }
 
-/* =========================================================
-   LOGIN
-   ========================================================= */
-
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #FFFFFF;
 }
 
 .login-container {
@@ -650,9 +648,6 @@ body {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    .main-footer {
-    flex-shrink: 0;
-}
 }
 
 
